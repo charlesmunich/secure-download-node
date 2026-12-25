@@ -2,7 +2,8 @@
 A simpole secure download node - more description. Goal, simple easy configuration and set up. Automated vpn falilure, prevent leaks. Easy deployment.
 
 ## HOW TO USE
-Run deploy.ps1 from repo root. Keep vpn.conf in root, fill in .env in root, based on .env.example
+Run `bash deploy.sh` in Git Bash from the repo root. Keep vpn.conf in root, fill in .env in root, based on .env.example.
+
 
 ## TESTED ON:
 PI 5 8GB
@@ -24,10 +25,10 @@ no seeding (if preffered)
 
 ## COMMAND TO FORWARD IP
 Access forward web - 
-ssh -N -L 5095:$TAILSCALE_IP:8080 $SSH_DEST
+ssh -i $SSH_KEY -N -L 5095:127.0.0.1:8080 $SSH_DEST
 
 Access on device at: 
-https://127.0.0.1:5095
+http://127.0.0.1:5095
 
 ## CONTAINER COMMANDS
 Up
@@ -38,6 +39,17 @@ Down
 
 Full delete
 //TODO
+
+## OTHER
+Gluetun expects IP, not DNS. Find IP with:
+```
+nslookup dns_link
+```
+
+If using ssh key - (remembers in session for one hour)
+```
+ssh-add -t 1h ~/.ssh/uni_style_path
+```
 
 ## LICENSE
 MIT
