@@ -6,6 +6,13 @@ Use only for content you have permission to download and redistribute, such as L
 ## Status
 Not under active development. I add improvements as needed or when something interests me, there is no planned release schedule.
 
+## Potential Enhancements
+- Test security externally, outside container, same network
+- Test security internally, inside container
+- Test for IP leaks
+- Add file type verification
+- Add auto antivirus scan (Possibly ClamAV)
+
 ## How to use
 The Pi needs Docker Engine with the Compose plugin and SSH access with sudo privileges. Use Bash on the deploying device. Tailscale is optional if the Pi is otherwise directly reachable.
 
