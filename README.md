@@ -30,6 +30,8 @@ ssh -i "$SSH_KEY" -N -L 127.0.0.1:5095:127.0.0.1:5095 "$SSH_DEST"
 Access on device at: 
 http://127.0.0.1:5095
 
+Web UI login is bypassed for all IPv4 clients.
+
 ## CONTAINER COMMANDS
 Up
 //TODO
@@ -51,6 +53,11 @@ If using ssh key - (remembers in session for one hour)
 eval "$(ssh-agent -s)"
 ssh-add -t 1h ~/.ssh/uni_style_path
 ```
+
+currently wipes conf, make sure to edit the conf you upload if you make changes
+
+## LIMITATIONS
+web ui access unbound
 
 ## LICENSE
 MIT
