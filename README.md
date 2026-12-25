@@ -16,8 +16,10 @@ The Pi needs Docker Engine with the Compose plugin and SSH access with sudo priv
 2. Save a complete WireGuard configuration from your VPN provider as `vpn.conf`.
 3. Adjust `qBittorrent.conf` as needed, then run `bash deploy.sh` from the repo root. Enter SSH key and sudo passwords when prompted. 
 
-> [!WARNING]
-> Deployment overwrites the existing `qBittorrent.conf` on the remote host. Any configuration changes made through the Web UI will be lost unless reflected in your local copy.
+Deployment preserves existing settings by default and uploads `qBittorrent.conf` only when missing.
+
+- `bash deploy.sh --overwrite-config` (`-oc`): replace the remote config with the repo copy.
+- `bash deploy.sh --overwrite-data` (`-od`): delete qBittorrent settings/state and the finished/incomplete download folders, then initialize with the repo config. This permanently deletes those downloads.
 
 Files deploy to `~/torrent` on the Pi. The local `.env` is not uploaded.
 
@@ -28,8 +30,6 @@ Not under active development. I add improvements as needed or when something int
 - Test security externally, outside container, same network
 - Test security internally, inside container
 - Test for IP leaks
-- Add file type verification
-- Add auto antivirus scan (Possibly ClamAV)
 
 ## Tested on:
 - Raspberry Pi 5 w/ 8 GB, Pi OS Lite, Docker, and Tailscale
@@ -116,13 +116,11 @@ flowchart LR
 eval "$(ssh-agent -s)"
 ssh-add -t 1h /path/to/your/private_key
 ```
-- The repo's `qBittorrent.conf` replaces the deployed copy.
 
 ## Limitations
 - Requires a working provider WireGuard configuration and a healthy VPN before qBittorrent starts. Check Gluetun logs if startup fails.
 - Uses multiple SSH/SCP connections per deployment, `ssh-agent` command in [#Other](#other) avoids repeated key passphrase prompts. Sudo authentication is separate.
 - Pinned images require manual version updates. 
-- Each deployment loses qBittorrent settings and state.
 
 ## Maintainer
 [Charles Munich](https://github.com/charlesmunich)
