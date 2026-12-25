@@ -2,26 +2,31 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-pwd
-
 echo 'Beginning deployment'
 
 source .env
 : "${SSH_DEST:?Set SSH_DEST in .env}"
 : "${SSH_KEY:?Set SSH_KEY in .env}"
 
+validation_errors=0
+
 if [[ -z "$SSH_KEY" ]]; then
     echo 'SSH_KEY file does not exist'
-    exit 1
+    ((++validation_errors))
 fi
 
 for file in compose.yaml vpn.conf qBittorrent.conf; do
     if [[ ! -f "$file" ]]; then 
         echo "Missing $file"
-        exit 1
+        ((++validation_errors))
     fi
 done
 
+if ((validation_errors > 0)); then
+    exit 1;
+fi
+
+# Explicitly stop to avoid qBittorrent.conf from being overwritten
 ssh -t -i "$SSH_KEY" "$SSH_DEST" 'if [ -f ~/torrent/compose.yaml ]; then cd ~/torrent && sudo docker compose rm --stop --force; fi'
 echo 'Containers deleted'
 

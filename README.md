@@ -44,7 +44,9 @@ Full delete
 //TODO
 
 ## Architecture diagram
-// TODO Mermaid diagram
+// TODO Mermaid diagram of containers
+
+// TODO mermaid diagram of networks
 
 ## OTHER
 Gluetun expects IP, not DNS. Find IP with:
@@ -64,6 +66,7 @@ Each deployment stops and removes both service containers before uploading confi
 wipes container each deploy, simplify
 web ui access unbound
 expects wireguard configuration
+lots of connections open for a single deploy
 
 ## LICENSE
 MIT
