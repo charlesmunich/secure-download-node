@@ -10,7 +10,7 @@ source .env
 
 validation_errors=0
 
-if [[ -z "$SSH_KEY" ]]; then
+if [[ -f "$SSH_KEY" ]]; then
     echo 'SSH_KEY file does not exist'
     ((++validation_errors))
 fi

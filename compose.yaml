@@ -1,6 +1,6 @@
 services:
   download-node-vpn-gateway:
-    image: qmcgaw/gluetun:latest
+    image: qmcgaw/gluetun:v3.41.3
     # Allow VPN interface, firewall and routing management.
     cap_add:
       - NET_ADMIN
@@ -41,7 +41,7 @@ services:
     restart: unless-stopped
 
   download-node-qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: qbittorrentofficial/qbittorrent-nox:5.3.1-1
     # Share Gluetun's network namespace.
     network_mode: "service:download-node-vpn-gateway"
     # Wait for a healthy VPN during Compose startup.
@@ -60,7 +60,8 @@ services:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       TZ: America/Chicago
-      WEBUI_PORT: "5095"
+      QBT_WEBUI_PORT: "5095"
+      QBT_LEGAL_NOTICE: "confirm"
     volumes:
       - ./config:/config
       - ./downloads:/downloads

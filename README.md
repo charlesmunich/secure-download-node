@@ -32,6 +32,13 @@ Files deploy to `~/torrent` on the Pi. The local `.env` is not uploaded.
 - `download-node-vpn-gateway`: Gluetun manages WireGuard, DNS, and firewall rules.
 - `download-node-qbittorrent`: qBittorrent shares Gluetun's network and binds torrent traffic to `tun0`.
 
+Images are pinned to stable releases, update the tags in `compose.yaml` to upgrade.
+
+| Component | Pinned version | Docker Hub | GitHub |
+|---|---|---|---|
+| Gluetun | `v3.41.3` | [qmcgaw/gluetun](https://hub.docker.com/r/qmcgaw/gluetun) | [Gluetun](https://github.com/qdm12/gluetun) |
+| qBittorrent-nox (official image) | `5.3.1-1` | [qbittorrentofficial/qbittorrent-nox](https://hub.docker.com/r/qbittorrentofficial/qbittorrent-nox) | [Image packaging](https://github.com/qbittorrent/docker-qbittorrent-nox), [qBittorrent](https://github.com/qbittorrent/qBittorrent) |
+
 ## qBittorrent options
 | Container path | Pi path | Purpose |
 |---|---|---|
@@ -108,7 +115,8 @@ ssh-add -t 1h /path/to/your/private_key
 ## Limitations
 - Requires a working provider WireGuard configuration and a healthy VPN before qBittorrent starts. Check Gluetun logs if startup fails.
 - Uses multiple SSH/SCP connections per deployment, `ssh-agent` command in [#Other](#other) avoids repeated key passphrase prompts. Sudo authentication is separate.
-- Uses `latest` images, redeployment may pull changed versions. Bind mounts provide persistence, not backups.
+- Pinned images require manual version updates. 
+- Each deployment loses qBittorrent settings and state.
 
 ## Maintainer
 [Charles Munich](https://github.com/charlesmunich)
