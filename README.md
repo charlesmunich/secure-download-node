@@ -1,4 +1,4 @@
-# Download node
+# secure-download-node
 A secure download server using qBittorrent behind a Gluetun WireGuard VPN. Deployment runs over SSH, the Web UI is available through an SSH tunnel.
 
 Use only for content you have permission to download and redistribute, such as Linux images and openly licensed projects/code/datasets.
@@ -107,4 +107,4 @@ ssh-add -t 1h /path/to/your/private_key
 [Charles Munich](https://github.com/charlesmunich)
 
 ## License
-MIT TODO
+[MIT](LICENSE)
