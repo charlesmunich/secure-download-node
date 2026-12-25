@@ -1,0 +1,11 @@
+#
+# Use this configuration with WireGuard client
+#
+[Interface]
+Address = 0.0000.00.00
+PrivateKey = abcdefghijklmon
+DNS = 0.0000.00.00
+[Peer]
+PublicKey = abcdefghijklmon
+AllowedIPs = 0.0000.00.00
+Endpoint = 0.0000.00.00
