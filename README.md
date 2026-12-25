@@ -1,72 +1,110 @@
-# DOWNLOAD NODE
-A simpole secure download node - more description. Goal, simple easy configuration and set up. Automated vpn falilure, prevent leaks. Easy deployment. Use to seed open source and material you have permission to and to download, while protecting your own internet and network
+# Download node
+A secure download server using qBittorrent behind a Gluetun WireGuard VPN. Deployment runs over SSH, the Web UI is available through an SSH tunnel.
 
-*Disclaimer - do not use to download copyrighted content.
+Use only for content you have permission to download and redistribute, such as Linux images and openly licensed projects/code/datasets.
 
-## HOW TO USE
-Run `bash deploy.sh` in Git Bash from the repo root. Keep vpn.conf in root, fill in .env in root, based on .env.example.
+## Status
+Not under active development. I add improvements as needed or when something interests me, there is no planned release schedule.
 
-Use SCP to transfer files, or manually load files onto usb
+## How to use
+The Pi needs Docker Engine with the Compose plugin and SSH access with sudo privileges. Use Bash on the deploying device. Tailscale is optional if the Pi is otherwise directly reachable.
 
-## TESTED ON:
-PI 5 8GB
-PI OS Lite
-Tailscale
-Docker
+1. Copy `.env.example` to `.env` and set the SSH destination and private key path.
+2. Save a complete WireGuard configuration from your VPN provider as `vpn.conf`.
+3. Adjust `qBittorrent.conf` as needed, then run `bash deploy.sh` from the repo root. Enter SSH key and sudo passwords when prompted. 
 
-## DOCKER CONTAINER INFORMATION
-Wireguard (provide conf)
-Glueten (manage wg within container)
-QbittorrentNOX (torrenting)
-SSH into web ui (manage torrents)
+> [!WARNING]
+> Deployment overwrites the existing `qBittorrent.conf` on the remote host. Any configuration changes made through the Web UI will be lost unless reflected in your local copy.
 
-## QBITTORRENT OPTIONS
-Downloads/Incomplete in progress
-Dwonloads/Finished complete torrents
+Files deploy to `~/torrent` on the Pi. The local `.env` is not uploaded.
 
-## COMMAND TO FORWARD IP
-Access forward web - 
+## Tested on:
+- Raspberry Pi 5 w/ 8 GB, Pi OS Lite, Docker, and Tailscale
+
+## Docker container information
+- `download-node-vpn-gateway`: Gluetun manages WireGuard, DNS, and firewall rules.
+- `download-node-qbittorrent`: qBittorrent shares Gluetun's network and binds torrent traffic to `tun0`.
+
+## qBittorrent options
+| Container path | Pi path | Purpose |
+|---|---|---|
+| `/downloads/incomplete` | `~/torrent/downloads/incomplete` | Downloads in progress |
+| `/downloads/finished` | `~/torrent/downloads/finished` | Completed files |
+| `/config` | `~/torrent/config` | Settings and torrent state |
+
+These bind mounted folders survive container removal. Retrieve finished files with SCP or from the Pi's storage.
+
+## Command to forward IP
+Run on your local device and leave the terminal open:
+```bash
+source .env
 ssh -i "$SSH_KEY" -N -L 127.0.0.1:5095:127.0.0.1:5095 "$SSH_DEST"
+```
 
 Access on device at: 
-http://127.0.0.1:5095
+`http://127.0.0.1:5095`
 
-Web UI login is bypassed for all IPv4 clients.
+Web UI login is bypassed for all IPv4 clients. The Pi publishes port 5095. Local processes and containers that can reach the Web UI also get passwordless access. SSH protects remote access.
 
-## CONTAINER COMMANDS
-Up
-//TODO
+## Container commands
+Ensure the compose file is present, **on the Pi**:
+```bash
+cd ~/torrent
+sudo docker compose up -d                  # Start
+sudo docker compose down                   # Remove containers and network, keep data
+sudo docker compose ps                     # Status
+sudo docker compose logs --tail 100 download-node-vpn-gateway
+sudo docker compose logs --tail 100 download-node-qbittorrent
+```
 
-Down
-//TODO
-
-Full delete
-//TODO
+For a full reset, run `sudo docker compose down`, back up anything needed, then delete `~/torrent`. Deleting that folder deletes downloads, configuration, and VPN credentials.
 
 ## Architecture diagram
-// TODO Mermaid diagram of containers
 
-// TODO mermaid diagram of networks
+### Containers and persistent files on the Pi
 
-## OTHER
-Gluetun expects IP, not DNS. Find IP with:
+```mermaid
+flowchart LR
+    subgraph Files["Files on the Pi: ~/torrent"]
+        W["wg0.conf"]
+        C["config/"]
+        D["downloads/"]
+    end
+    subgraph Containers["Docker containers sharing Gluetun's network namespace"]
+        G["Gluetun container: VPN and firewall"]
+        Q["qBittorrent container: download client"]
+    end
+    W -->|"Read-only mount: /gluetun/wireguard/wg0.conf"| G
+    C -->|"Read/write mount: /config"| Q
+    D -->|"Read/write mount: /downloads"| Q
 ```
-nslookup dns_link
+
+### Web UI access and VPN traffic
+
+```mermaid
+flowchart LR
+    B[Local browser :5095] -->|SSH tunnel| P[Pi loopback :5095]
+    P --> N[Shared Gluetun / qBittorrent network namespace]
+    N -->|tun0 / WireGuard| V[VPN provider]
+    V --> I[Torrent peers]
 ```
 
-If using ssh key - (remembers in session for one hour)
+## Other
+- For a custom VPN endpoint, use the server IP and port supplied by your provider. If given a hostname, `nslookup HOSTNAME` can resolve it, Gluetun requires an IP address.
+- If using ssh key you can use this, it remembers the key in session for one hour:
 ```
 eval "$(ssh-agent -s)"
-ssh-add -t 1h ~/.ssh/uni_style_path
+ssh-add -t 1h /path/to/your/private_key
 ```
+- The repo's `qBittorrent.conf` replaces the deployed copy.
 
-Each deployment stops and removes both service containers before uploading configuration, then recreates them in the background. Downloads and other bind-mounted data remain, `qBittorrent.conf` is replaced by the repo copy.
+## Limitations
+- Requires a working provider WireGuard configuration and a healthy VPN before qBittorrent starts. Check Gluetun logs if startup fails.
+- Uses multiple SSH/SCP connections per deployment, `ssh-agent` command in [#Other](#other) avoids repeated key passphrase prompts. Sudo authentication is separate.
+- Uses `latest` images, redeployment may pull changed versions. Bind mounts provide persistence, not backups.
 
-## LIMITATIONS
-wipes container each deploy, simplify
-web ui access unbound
-expects wireguard configuration
-lots of connections open for a single deploy
+## Maintainer
+[Charles Munich](https://github.com/charlesmunich)
 
-## LICENSE
-MIT
+## License
+MIT TODO

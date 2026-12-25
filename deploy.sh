@@ -41,7 +41,4 @@ echo 'Files transferred'
 echo 'Containers starting'
 ssh -t -i "$SSH_KEY" "$SSH_DEST" 'cd ~/torrent && chmod 600 wg0.conf && sudo docker compose config --quiet && sudo docker compose up -d download-node-vpn-gateway download-node-qbittorrent'
 
-echo "Cleaning up"
-ssh -i "$SSH_KEY" "$SSH_DEST" 'cd ~/torrent && rm -f compose.yaml'
-
 echo 'Deployment successful'
