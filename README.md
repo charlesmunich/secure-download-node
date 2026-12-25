@@ -3,15 +3,11 @@ A secure download server using qBittorrent behind a Gluetun WireGuard VPN. Deplo
 
 Use only for content you have permission to download and redistribute, such as Linux images and openly licensed projects/code/datasets.
 
-## Status
-Not under active development. I add improvements as needed or when something interests me, there is no planned release schedule.
+## Motivation
 
-## Potential Enhancements
-- Test security externally, outside container, same network
-- Test security internally, inside container
-- Test for IP leaks
-- Add file type verification
-- Add auto antivirus scan (Possibly ClamAV)
+I wanted a dedicated, low power download server that operates independently of my personal computers and NAS. The goal was to isolate untrusted downloads, restrict network access, and support the distribution of open source software through BitTorrent.
+
+This project also serves as a practical exercise in container networking, VPN routing, firewall configuration, and automated deployment on ARM based hardware. All of which I have greatly enjoyed building out.
 
 ## How to use
 The Pi needs Docker Engine with the Compose plugin and SSH access with sudo privileges. Use Bash on the deploying device. Tailscale is optional if the Pi is otherwise directly reachable.
@@ -24,6 +20,16 @@ The Pi needs Docker Engine with the Compose plugin and SSH access with sudo priv
 > Deployment overwrites the existing `qBittorrent.conf` on the remote host. Any configuration changes made through the Web UI will be lost unless reflected in your local copy.
 
 Files deploy to `~/torrent` on the Pi. The local `.env` is not uploaded.
+
+## Status
+Not under active development. I add improvements as needed or when something interests me, there is no planned release schedule.
+
+## Potential Enhancements
+- Test security externally, outside container, same network
+- Test security internally, inside container
+- Test for IP leaks
+- Add file type verification
+- Add auto antivirus scan (Possibly ClamAV)
 
 ## Tested on:
 - Raspberry Pi 5 w/ 8 GB, Pi OS Lite, Docker, and Tailscale
