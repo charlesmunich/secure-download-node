@@ -58,10 +58,10 @@ eval "$(ssh-agent -s)"
 ssh-add -t 1h ~/.ssh/uni_style_path
 ```
 
-currently wipes conf, make sure to edit the conf you upload if you make changes
+Each deployment stops and removes both service containers before uploading configuration, then recreates them in the background. Downloads and other bind-mounted data remain, `qBittorrent.conf` is replaced by the repo copy.
 
 ## LIMITATIONS
-wipes container data each deploy
+wipes container each deploy, simplify
 web ui access unbound
 expects wireguard configuration
 

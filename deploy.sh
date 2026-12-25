@@ -22,6 +22,9 @@ for file in compose.yaml vpn.conf qBittorrent.conf; do
     fi
 done
 
+ssh -t -i "$SSH_KEY" "$SSH_DEST" 'if [ -f ~/torrent/compose.yaml ]; then cd ~/torrent && sudo docker compose rm --stop --force; fi'
+echo 'Containers deleted'
+
 ssh -i "$SSH_KEY" "$SSH_DEST" 'mkdir -p ~/torrent/config/qBittorrent ~/torrent/downloads/finished ~/torrent/downloads/incomplete'
 echo 'Directories present'
 
@@ -30,5 +33,10 @@ scp -i "$SSH_KEY" ./vpn.conf "${SSH_DEST}:~/torrent/wg0.conf"
 scp -i "$SSH_KEY" ./qBittorrent.conf "${SSH_DEST}:~/torrent/config/qBittorrent/qBittorrent.conf"
 echo 'Files transferred'
 
-ssh -t -i "$SSH_KEY" "$SSH_DEST" 'cd ~/torrent && chmod 600 wg0.conf && sudo docker compose config --quiet && sudo docker compose up -d --force-recreate gluetun qbittorrent && sudo docker compose ps'
-echo 'Success'
+echo 'Containers starting'
+ssh -t -i "$SSH_KEY" "$SSH_DEST" 'cd ~/torrent && chmod 600 wg0.conf && sudo docker compose config --quiet && sudo docker compose up -d download-node-vpn-gateway download-node-qbittorrent'
+
+echo "Cleaning up"
+ssh -i "$SSH_KEY" "$SSH_DEST" 'cd ~/torrent && rm -f compose.yaml'
+
+echo 'Deployment successful'

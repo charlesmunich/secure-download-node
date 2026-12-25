@@ -1,6 +1,5 @@
 services:
-  gluetun:
-    container_name: download-node-vpn-gateway
+  download-node-vpn-gateway:
     image: qmcgaw/gluetun:latest
     # Allow VPN interface, firewall and routing management.
     cap_add:
@@ -41,14 +40,13 @@ services:
       - vpn_network
     restart: unless-stopped
 
-  qbittorrent:
-    container_name: download-node-qbittorrent
+  download-node-qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
     # Share Gluetun's network namespace.
-    network_mode: "service:gluetun"
+    network_mode: "service:download-node-vpn-gateway"
     # Wait for a healthy VPN during Compose startup.
     depends_on:
-      gluetun:
+      download-node-vpn-gateway:
         condition: service_healthy
         restart: true
     # Prevent privilege escalation.
