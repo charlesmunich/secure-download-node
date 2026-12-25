@@ -11,5 +11,6 @@
 *.vsix
 
 # Repository Specific
+personal.md
 vpn.conf
 .env
