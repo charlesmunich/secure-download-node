@@ -1,14 +1,31 @@
 services:
   gluetun:
+    container_name: download-node-vpn-gateway
     image: qmcgaw/gluetun:latest
-    cap_add: [NET_ADMIN]
+    # Allow VPN interface, firewall and routing management.
+    cap_add:
+      - NET_ADMIN
+    # Prevent processes from gaining additional privileges.
+    security_opt:
+      - no-new-privileges:true
+    # Provide access to the Linux TUN device.
     devices:
       - /dev/net/tun:/dev/net/tun
+    # Disable IPv6 within the shared network namespace.
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+      net.ipv6.conf.default.disable_ipv6: "1"
     environment:
+      # VPN configuration
       VPN_SERVICE_PROVIDER: custom
       VPN_TYPE: wireguard
+      # Firewall and kill switch
       FIREWALL: "on"
       FIREWALL_INPUT_PORTS: "8080"
+      # Encrypted DNS
+      DNS_UPSTREAM_RESOLVER_TYPE: dot
+      DNS_UPSTREAM_RESOLVERS: cloudflare
+      DNS_UPSTREAM_IPV6: "off"
       TZ: America/Chicago
     volumes:
       - type: bind
@@ -17,17 +34,30 @@ services:
         read_only: true
         bind:
           create_host_path: false
+    # Restrict Web UI access to the Docker host.
     ports:
       - "127.0.0.1:8080:8080/tcp"
+    networks:
+      - vpn_network
     restart: unless-stopped
 
   qbittorrent:
+    container_name: download-node-qbittorrent
     image: lscr.io/linuxserver/qbittorrent:latest
+    # Share Gluetun's network namespace.
     network_mode: "service:gluetun"
+    # Wait for a healthy VPN during Compose startup.
     depends_on:
       gluetun:
         condition: service_healthy
         restart: true
+    # Prevent privilege escalation.
+    security_opt:
+      - no-new-privileges:true
+    # Remove unnecessary networking capabilities.
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
     environment:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
@@ -38,3 +68,10 @@ services:
       - ./downloads:/downloads
     restart: unless-stopped
     stop_grace_period: 1m
+
+networks:
+  vpn_network:
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.name: br-download

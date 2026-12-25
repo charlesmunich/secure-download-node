@@ -1,5 +1,5 @@
 # DOWNLOAD NODE
-A simpole secure download node - more description. Goal, simple easy configuration and set up.
+A simpole secure download node - more description. Goal, simple easy configuration and set up. Automated vpn falilure, prevent leaks. Easy deployment.
 
 ## HOW TO USE
 Run deploy.ps1 from repo root. Keep vpn.conf in root, fill in .env in root, based on .env.example
@@ -28,6 +28,16 @@ ssh -N -L 5095:$TAILSCALE_IP:8080 $SSH_DEST
 
 Access on device at: 
 https://127.0.0.1:5095
+
+## CONTAINER COMMANDS
+Up
+//TODO
+
+Down
+//TODO
+
+Full delete
+//TODO
 
 ## LICENSE
 MIT

@@ -1,17 +1,42 @@
+: Setup
+
 @echo off
 setlocal
+cd /d "%~dp0" || exit /b 1
 
+: Begin 
+echo Beginning deployment
+
+: Set env
 for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%~dp0.env") do (
     set "%%A=%%B"
 )
-
+echo Enviromental variables set:
 echo %SSH_DEST%
 echo %SSH_KEY%
 
-ssh $Pi "mkdir -p ~/torrent/config/qBittorrent ~/torrent/downloads/finished ~/torrent/downloads/incomplete"
+: Clean existing
+ssh -i "%SSH_KEY%" "%SSH_DEST%" "cd ~/torrent && docker rm ownload-node-vpn-gateway download-node-qbitorrent"
 
-scp .\compose.yaml "${Pi}:~/torrent/compose.yaml"
-scp .\vpn.conf "${Pi}:~/torrent/wg0.conf"
-scp .\qBittorrent.conf "${Pi}:~/torrent/config/qBittorrent/qBittorrent.conf"
+: Set up dir
+ssh -i "%SSH_KEY%" "%SSH_DEST%" "mkdir -p ~/torrent/config/qBittorrent ~/torrent/downloads/finished ~/torrent/downloads/incomplete"
+if errorlevel 1 exit /b 1
+echo 'Directories created'
 
-ssh $Pi 'cd ~/torrent && chmod 600 wg0.conf && echo PUID=$(id -u) > .env && echo PGID=$(id -g) >> .env && docker compose config --quiet && docker compose up -d && docker compose ps'
+: Transfer files
+scp -i "%SSH_KEY%" .\compose.yaml "%SSH_DEST%:~/torrent/compose.yaml"
+if errorlevel 1 exit /b 1
+scp -i "%SSH_KEY%" .\vpn.conf "%SSH_DEST%:~/torrent/wg0.conf"
+if errorlevel 1 exit /b 1
+scp -i "%SSH_KEY%" .\qBittorrent.conf "%SSH_DEST%:~/torrent/config/qBittorrent/qBittorrent.conf"
+if errorlevel 1 exit /b 1
+echo Files transferred
+
+: Begin container
+ssh -i "%SSH_KEY%" "%SSH_DEST%" "cd ~/torrent && sudo docker compose up -d download-node-vpn-gateway download-node-qbitorrent && docker compose ps"
+if errorlevel 1 exit /b 1
+
+echo Node started   
+
+: Done
+echo Success
