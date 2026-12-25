@@ -20,8 +20,6 @@ SSH into web ui (manage torrents)
 ## QBITTORRENT OPTIONS
 Downloads/Incomplete in progress
 Dwonloads/Finished complete torrents
-no seeding (if preffered)
-
 
 ## COMMAND TO FORWARD IP
 Access forward web - 
