@@ -21,7 +21,7 @@ services:
       VPN_TYPE: wireguard
       # Firewall and kill switch
       FIREWALL: "on"
-      FIREWALL_INPUT_PORTS: "8080"
+      FIREWALL_INPUT_PORTS: "5095"
       # Encrypted DNS
       DNS_UPSTREAM_RESOLVER_TYPE: dot
       DNS_UPSTREAM_RESOLVERS: cloudflare
@@ -36,7 +36,7 @@ services:
           create_host_path: false
     # Restrict Web UI access to the Docker host.
     ports:
-      - "127.0.0.1:8080:8080/tcp"
+      - "127.0.0.1:5095:5095/tcp"
     networks:
       - vpn_network
     restart: unless-stopped
@@ -62,7 +62,7 @@ services:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       TZ: America/Chicago
-      WEBUI_PORT: "8080"
+      WEBUI_PORT: "5095"
     volumes:
       - ./config:/config
       - ./downloads:/downloads

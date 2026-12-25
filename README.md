@@ -25,7 +25,7 @@ no seeding (if preffered)
 
 ## COMMAND TO FORWARD IP
 Access forward web - 
-ssh -i $SSH_KEY -N -L 5095:127.0.0.1:8080 $SSH_DEST
+ssh -i "$SSH_KEY" -N -L 127.0.0.1:5095:127.0.0.1:5095 "$SSH_DEST"
 
 Access on device at: 
 http://127.0.0.1:5095
@@ -48,6 +48,7 @@ nslookup dns_link
 
 If using ssh key - (remembers in session for one hour)
 ```
+eval "$(ssh-agent -s)"
 ssh-add -t 1h ~/.ssh/uni_style_path
 ```
 
